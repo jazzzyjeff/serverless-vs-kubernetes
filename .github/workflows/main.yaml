@@ -90,22 +90,23 @@ jobs:
 
           echo "BACKEND=$BACKEND" >> $GITHUB_ENV
 
-      - uses: qetza/replacetokens-action@v1
+      - name: Render Terraform Templates
+        uses: qetza/replacetokens-action@e693b63d0fac410b1ae61d82cbc540c12f205556 # v1.2.1
         with:
           sources: |
             variables.auto.tfvars.tmpl => variables.auto.tfvars
             backend.tf.tmpl => backend.tf
           variables: >
-            [
-              ${{ toJSON(vars) }},
-              ${{ toJSON(secrets) }},
-              { "SERVICE": "dualstack-${{ github.event.inputs.stack }}" },
-              { "BACKEND": "${{ env.BACKEND }}" }
-            ]
+            {
+              "SERVICE": "dualstack-${{ github.event.inputs.stack }}",
+              "BACKEND": "${{ env.BACKEND }}",
+              "AWS_REGION": "${{ secrets.AWS_REGION }}",
+              "DOMAIN": "${{ vars.DOMAIN || secrets.DOMAIN }}"
+            }
           token-pattern: custom
           token-prefix: '${'
           token-suffix: '}'
-          log-level: debug
+          log-level: info
           no-telemetry: true
           root: ${{ github.event.inputs.stack }}/terraform
 
